@@ -13,7 +13,7 @@
   <form id="loginForm" class="card">
     <h1>SDM &amp; UMUM</h1>
     <p class="muted">Arsip Dokumen — silakan masuk</p>
-    <label>Email <input type="email" id="email" required autocomplete="username"></label>
+    <label>Nama user <input type="text" id="email" required autocomplete="username" autocapitalize="none" spellcheck="false"></label>
     <label>Password <input type="password" id="password" required autocomplete="current-password"></label>
     <button class="btn primary" type="submit">Masuk</button>
     <p id="loginError" class="error"></p>
@@ -24,7 +24,7 @@
 <div id="appView" class="hidden">
   <header class="top">
     <h1>SDM &amp; UMUM <span>Arsip Dokumen</span></h1>
-    <div><span id="userEmail" class="muted"></span> <button id="logoutBtn" class="btn">Keluar</button></div>
+    <div><span id="userEmail" class="muted"></span> <button id="usersBtn" class="btn hidden">Kelola User</button> <button id="logoutBtn" class="btn">Keluar</button></div>
   </header>
 
   <main>
@@ -65,6 +65,21 @@
         <button type="submit" class="btn primary" id="saveBtn">Simpan</button>
       </div>
     </form>
+  </dialog>
+
+  <!-- MODAL KELOLA USER (admin) -->
+  <dialog id="usersModal">
+    <div class="card">
+      <h2>Kelola User</h2>
+      <form id="addUserForm" class="row">
+        <input id="nuName" placeholder="Nama user (mis. budi)" required pattern="[a-z0-9._\-]{3,30}" title="3-30 karakter: huruf kecil, angka, titik, strip">
+        <input id="nuPass" type="text" placeholder="Password (min. 6)" required minlength="6">
+        <button class="btn primary" type="submit">Tambah</button>
+      </form>
+      <p id="usersMsg" class="error"></p>
+      <table><tbody id="usersList"></tbody></table>
+      <div class="actions"><button type="button" class="btn" id="closeUsers">Tutup</button></div>
+    </div>
   </dialog>
 </div>
 

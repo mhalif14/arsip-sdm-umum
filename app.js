@@ -1,5 +1,7 @@
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const BUCKET = "arsip";
+const DOMAIN = "@arsip.local"; // nama user "budi" => budi@arsip.local
+const uname = (e) => e.replace(DOMAIN, "");
 const KATEGORI = {
   SDM: ["Surat Keputusan", "Kontrak Kerja", "Data Pegawai", "Cuti & Absensi", "Pelatihan", "Penilaian Kinerja", "Lainnya"],
   Pengadaan: ["Kontrak/SPK", "Berita Acara", "Purchase Order", "Invoice", "Penawaran", "Aset & Inventaris", "Lainnya"],
@@ -19,13 +21,15 @@ async function init() {
 function showFor(session) {
   $("loginView").classList.toggle("hidden", !!session);
   $("appView").classList.toggle("hidden", !session);
-  if (session) { $("userEmail").textContent = session.user.email; load(); }
+  if (session) { $("userEmail").textContent = uname(session.user.email); load(); checkAdmin(); }
 }
 $("loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   $("loginError").textContent = "";
-  const { error } = await sb.auth.signInWithPassword({ email: $("email").value, password: $("password").value });
-  if (error) $("loginError").textContent = "Login gagal: email atau password salah.";
+  const u = $("email").value.trim().toLowerCase();
+  const email = u.includes("@") ? u : u + DOMAIN;
+  const { error } = await sb.auth.signInWithPassword({ email, password: $("password").value });
+  if (error) $("loginError").textContent = "Login gagal: nama user atau password salah.";
 });
 $("logoutBtn").onclick = () => sb.auth.signOut();
 
@@ -116,5 +120,44 @@ $("uploadForm").addEventListener("submit", async (e) => {
   $("modal").close();
   load();
 });
+
+// ---------- Kelola user (admin) ----------
+async function api(method, body) {
+  const { data } = await sb.auth.getSession();
+  const r = await fetch("/api/users", {
+    method, headers: { "Content-Type": "application/json", Authorization: "Bearer " + data.session.access_token },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "Gagal (" + r.status + ")");
+  return j;
+}
+async function checkAdmin() {
+  try { await api("GET"); $("usersBtn").classList.remove("hidden"); } catch { $("usersBtn").classList.add("hidden"); }
+}
+async function loadUsers() {
+  const { users } = await api("GET");
+  $("usersList").innerHTML = users.map((u) => `<tr><td>${esc(uname(u.email))}</td>
+    <td class="act"><button class="btn" onclick="resetUser('${u.id}')">Ganti password</button>
+    <button class="btn danger" onclick="delUser('${u.id}','${esc(uname(u.email))}')">Hapus</button></td></tr>`).join("");
+}
+$("usersBtn").onclick = async () => { $("usersMsg").textContent = ""; $("usersModal").showModal(); try { await loadUsers(); } catch (e) { $("usersMsg").textContent = e.message; } };
+$("closeUsers").onclick = () => $("usersModal").close();
+$("addUserForm").addEventListener("submit", async (e) => {
+  e.preventDefault(); $("usersMsg").textContent = "";
+  try {
+    await api("POST", { username: $("nuName").value.trim().toLowerCase(), password: $("nuPass").value });
+    $("addUserForm").reset(); await loadUsers();
+  } catch (err) { $("usersMsg").textContent = err.message; }
+});
+window.delUser = async (id, name) => {
+  if (!confirm(`Hapus user "${name}"?`)) return;
+  try { await api("DELETE", { id }); await loadUsers(); } catch (err) { $("usersMsg").textContent = err.message; }
+};
+window.resetUser = async (id) => {
+  const password = prompt("Password baru (min. 6 karakter):");
+  if (!password) return;
+  try { await api("PUT", { id, password }); alert("Password diganti."); } catch (err) { $("usersMsg").textContent = err.message; }
+};
 
 init();

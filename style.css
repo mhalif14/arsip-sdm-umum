@@ -35,3 +35,6 @@ dialog{border:none;border-radius:10px;padding:0;width:min(480px,94vw)}
 dialog::backdrop{background:#0006}
 .actions{display:flex;justify-content:flex-end;gap:8px}
 h2 span{color:var(--brand)}
+
+.row{display:flex;gap:8px;flex-wrap:wrap}.row input{flex:1;min-width:120px}
+#usersModal table{width:100%}#usersModal td{padding:8px 4px}
