@@ -12,23 +12,24 @@ const $ = (id) => document.getElementById(id);
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-// ---------- Auth ----------
+// ---------- Auth (login pakai nama user) ----------
+const toEmail = (u) => { u = u.trim().toLowerCase(); return u.includes("@") ? u : u + DOMAIN; };
+const toName = uname;
+
 async function init() {
   const { data } = await sb.auth.getSession();
   showFor(data.session);
-  sb.auth.onAuthStateChange((_e, session) => showFor(session));
+  sb.auth.onAuthStateChange((ev, session) => { if (ev === "SIGNED_IN" || ev === "SIGNED_OUT") showFor(session); });
 }
 function showFor(session) {
   $("loginView").classList.toggle("hidden", !!session);
   $("appView").classList.toggle("hidden", !session);
-  if (session) { $("userEmail").textContent = uname(session.user.email); load(); checkAdmin(); }
+  if (session) { $("userEmail").textContent = "👤 " + toName(session.user.email); load(); checkAdmin(); }
 }
 $("loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   $("loginError").textContent = "";
-  const u = $("email").value.trim().toLowerCase();
-  const email = u.includes("@") ? u : u + DOMAIN;
-  const { error } = await sb.auth.signInWithPassword({ email, password: $("password").value });
+  const { error } = await sb.auth.signInWithPassword({ email: toEmail($("email").value), password: $("password").value });
   if (error) $("loginError").textContent = "Login gagal: nama user atau password salah.";
 });
 $("logoutBtn").onclick = () => sb.auth.signOut();

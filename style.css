@@ -38,3 +38,7 @@ h2 span{color:var(--brand)}
 
 .row{display:flex;gap:8px;flex-wrap:wrap}.row input{flex:1;min-width:120px}
 #usersModal table{width:100%}#usersModal td{padding:8px 4px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row input{flex:1;min-width:140px}
+.urow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.urow .btn{padding:4px 9px;font-size:.82rem}
+#usersList{max-height:300px;overflow:auto}

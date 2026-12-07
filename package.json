@@ -1,2 +1,5 @@
-{ "name": "arsip-sdm-umum",
- "private": true }
+{
+  "name": "arsip-sdm-umum",
+  "private": true,
+  "dependencies": { "@supabase/supabase-js": "2.45.4" }
+}
