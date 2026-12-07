@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDM & UMUM - Arsip Dokumen</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- LOGIN -->
+<section id="loginView" class="login hidden">
+  <form id="loginForm" class="card">
+    <h1>SDM &amp; UMUM</h1>
+    <p class="muted">Arsip Dokumen — silakan masuk</p>
+    <label>Email <input type="email" id="email" required autocomplete="username"></label>
+    <label>Password <input type="password" id="password" required autocomplete="current-password"></label>
+    <button class="btn primary" type="submit">Masuk</button>
+    <p id="loginError" class="error"></p>
+  </form>
+</section>
+
+<!-- APLIKASI -->
+<div id="appView" class="hidden">
+  <header class="top">
+    <h1>SDM &amp; UMUM <span>Arsip Dokumen</span></h1>
+    <div><span id="userEmail" class="muted"></span> <button id="logoutBtn" class="btn">Keluar</button></div>
+  </header>
+
+  <main>
+    <nav class="tabs">
+      <button class="tab active" data-bagian="SDM">SDM</button>
+      <button class="tab" data-bagian="Pengadaan">Pengadaan</button>
+    </nav>
+
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Cari judul, nomor, kategori, keterangan...">
+      <select id="filterTahun"><option value="">Semua tahun</option></select>
+      <button id="addBtn" class="btn primary">+ Tambah Dokumen</button>
+    </div>
+
+    <p id="count" class="muted"></p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Judul</th><th>Nomor</th><th>Kategori</th><th>Tahun</th><th>Keterangan</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- MODAL UPLOAD -->
+  <dialog id="modal">
+    <form id="uploadForm" class="card">
+      <h2>Tambah Dokumen <span id="modalBagian"></span></h2>
+      <label>Judul dokumen <input id="fJudul" required></label>
+      <label>Nomor dokumen <input id="fNomor"></label>
+      <label>Kategori <input id="fKategori" list="kategoriList" required></label>
+      <datalist id="kategoriList"></datalist>
+      <label>Tahun <input id="fTahun" type="number" min="1990" max="2100" required></label>
+      <label>Keterangan <textarea id="fKet" rows="2"></textarea></label>
+      <label>File (PDF/Word/Excel/gambar, maks 20 MB) <input id="fFile" type="file" required></label>
+      <p id="uploadError" class="error"></p>
+      <div class="actions">
+        <button type="button" id="cancelBtn" class="btn">Batal</button>
+        <button type="submit" class="btn primary" id="saveBtn">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
