@@ -30,3 +30,7 @@ on conflict (id) do nothing;
 create policy "arsip lihat"  on storage.objects for select to authenticated using (bucket_id = 'arsip');
 create policy "arsip upload" on storage.objects for insert to authenticated with check (bucket_id = 'arsip');
 create policy "arsip hapus"  on storage.objects for delete to authenticated using (bucket_id = 'arsip');
+
+-- 4. Hak akses tabel (wajib di Supabase versi baru)
+grant usage on schema public to authenticated;
+grant select, insert, delete on table public.dokumen to authenticated;
