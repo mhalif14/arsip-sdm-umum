@@ -4,82 +4,125 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SDM & UMUM - Arsip Dokumen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <!-- LOGIN -->
 <section id="loginView" class="login hidden">
-  <form id="loginForm" class="card">
-    <h1>SDM &amp; UMUM</h1>
-    <p class="muted">Arsip Dokumen — silakan masuk</p>
+  <form id="loginForm" class="login-card">
+    <div class="logo">SDM <b>&amp;</b> UMUM</div>
+    <p class="muted">Aplikasi Arsip Dokumen — silakan masuk</p>
     <label>Nama user <input type="text" id="email" required autocomplete="username" autocapitalize="none" spellcheck="false"></label>
     <label>Password <input type="password" id="password" required autocomplete="current-password"></label>
-    <button class="btn primary" type="submit">Masuk</button>
+    <button class="btn primary block" type="submit">Masuk</button>
     <p id="loginError" class="error"></p>
   </form>
 </section>
 
 <!-- APLIKASI -->
 <div id="appView" class="hidden">
-  <header class="top">
-    <h1>SDM &amp; UMUM <span>Arsip Dokumen</span></h1>
-    <div><span id="userEmail" class="muted"></span> <button id="usersBtn" class="btn hidden">Kelola User</button> <button id="logoutBtn" class="btn">Keluar</button></div>
-  </header>
+  <aside class="sidebar">
+    <div class="brand">SDM <b>&amp;</b> UMUM</div>
+    <div class="side-title">DASHBOARD<small>Ringkasan arsip</small></div>
+    <a class="menu" data-view="dashboard"><i>▦</i> Dashboard</a>
+    <div class="side-title">ARSIP DOKUMEN<small>Menu untuk mengelola arsip</small></div>
+    <a class="menu" data-view="SDM"><i>▤</i> SDM</a>
+    <a class="menu" data-view="Pengadaan"><i>▤</i> Pengadaan</a>
+    <div class="side-title admin-only hidden">PENGATURAN<small>Khusus admin</small></div>
+    <a class="menu admin-only hidden" data-view="users"><i>☺</i> User</a>
+  </aside>
+  <div class="backdrop"></div>
 
-  <main>
-    <nav class="tabs">
-      <button class="tab active" data-bagian="SDM">SDM</button>
-      <button class="tab" data-bagian="Pengadaan">Pengadaan</button>
-    </nav>
+  <div class="content">
+    <header class="topbar">
+      <button id="menuBtn" class="icon-btn" aria-label="Menu">☰</button>
+      <div class="spacer"></div>
+      <span class="who"><span class="avatar" id="avatar">U</span><span id="userEmail"></span></span>
+      <button id="logoutBtn" class="btn light small">Keluar</button>
+    </header>
 
-    <div class="toolbar">
-      <input id="search" type="search" placeholder="Cari judul, nomor, kategori, keterangan...">
-      <select id="filterTahun"><option value="">Semua tahun</option></select>
-      <button id="addBtn" class="btn primary">+ Tambah Dokumen</button>
-    </div>
+    <div class="crumb" id="crumb"></div>
 
-    <p id="count" class="muted"></p>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Judul</th><th>Nomor</th><th>Kategori</th><th>Tahun</th><th>Keterangan</th><th></th></tr></thead>
-        <tbody id="rows"></tbody>
-      </table>
-    </div>
-  </main>
+    <main>
+      <!-- DASHBOARD -->
+      <section id="v-dashboard" class="view">
+        <div class="stats">
+          <div class="stat"><span>Total Dokumen</span><b id="stTotal">–</b></div>
+          <div class="stat s2"><span>Dokumen SDM</span><b id="stSDM">–</b></div>
+          <div class="stat s3"><span>Dokumen Pengadaan</span><b id="stPeng">–</b></div>
+        </div>
+        <div class="panel">
+          <h2>Dokumen Terbaru</h2>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Bagian</th><th>Judul</th><th>Kategori</th><th>Tgl. Upload</th></tr></thead>
+            <tbody id="recent"></tbody>
+          </table></div>
+        </div>
+      </section>
 
-  <!-- MODAL UPLOAD -->
+      <!-- DAFTAR DOKUMEN -->
+      <section id="v-docs" class="view hidden">
+        <div class="panel">
+          <h2 id="docsTitle">Dokumen</h2>
+          <div class="panel-actions"><button id="addBtn" class="btn green small">＋ Tambah Data</button></div>
+          <hr>
+          <div class="filters">
+            <label class="group"><span>Kategori</span><select id="filterKategori"><option value="">Semua Kategori</option></select></label>
+            <label class="group"><span>Tahun</span><select id="filterTahun"><option value="">Semua Tahun</option></select></label>
+          </div>
+          <div class="bar">
+            <label>Tampilkan <select id="perPage"><option>10</option><option>25</option><option>50</option></select> data</label>
+            <label>Cari: <input id="search" type="search" placeholder="judul, nomor, keterangan..."></label>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>No</th><th>Judul</th><th>Kategori</th><th>Keterangan</th><th>Tgl. Upload</th><th>File</th><th>Aksi</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table></div>
+          <div class="foot"><span id="info" class="muted"></span><div id="pager" class="pager"></div></div>
+        </div>
+      </section>
+
+      <!-- USER -->
+      <section id="v-users" class="view hidden">
+        <div class="panel">
+          <h2>Kelola User</h2>
+          <form id="addUserForm" class="row">
+            <input id="nuName" placeholder="Nama user (mis. budi)" required pattern="[a-z0-9._\-]{3,30}" title="3-30 karakter: huruf kecil, angka, titik, strip">
+            <input id="nuPass" type="text" placeholder="Password (min. 6)" required minlength="6">
+            <button class="btn green" type="submit">＋ Tambah User</button>
+          </form>
+          <p id="usersMsg" class="error"></p>
+          <div class="table-wrap"><table>
+            <thead><tr><th>No</th><th>Nama User</th><th>Aksi</th></tr></thead>
+            <tbody id="usersList"></tbody>
+          </table></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL DOKUMEN -->
   <dialog id="modal">
-    <form id="uploadForm" class="card">
-      <h2>Tambah Dokumen <span id="modalBagian"></span></h2>
+    <form id="uploadForm" class="mcard">
+      <h3 id="modalTitle">Tambah Dokumen</h3>
       <label>Judul dokumen <input id="fJudul" required></label>
-      <label>Nomor dokumen <input id="fNomor"></label>
+      <div class="two">
+        <label>Nomor dokumen <input id="fNomor"></label>
+        <label>Tahun <input id="fTahun" type="number" min="1990" max="2100" required></label>
+      </div>
       <label>Kategori <input id="fKategori" list="kategoriList" required></label>
       <datalist id="kategoriList"></datalist>
-      <label>Tahun <input id="fTahun" type="number" min="1990" max="2100" required></label>
       <label>Keterangan <textarea id="fKet" rows="2"></textarea></label>
-      <label>File (PDF/Word/Excel/gambar, maks 20 MB) <input id="fFile" type="file" required></label>
+      <label><span id="fileLabel">File (PDF/Word/Excel/gambar, maks 20 MB)</span> <input id="fFile" type="file"></label>
       <p id="uploadError" class="error"></p>
       <div class="actions">
-        <button type="button" id="cancelBtn" class="btn">Batal</button>
+        <button type="button" id="cancelBtn" class="btn light">Batal</button>
         <button type="submit" class="btn primary" id="saveBtn">Simpan</button>
       </div>
     </form>
-  </dialog>
-
-  <!-- MODAL KELOLA USER (admin) -->
-  <dialog id="usersModal">
-    <div class="card">
-      <h2>Kelola User</h2>
-      <form id="addUserForm" class="row">
-        <input id="nuName" placeholder="Nama user (mis. budi)" required pattern="[a-z0-9._\-]{3,30}" title="3-30 karakter: huruf kecil, angka, titik, strip">
-        <input id="nuPass" type="text" placeholder="Password (min. 6)" required minlength="6">
-        <button class="btn primary" type="submit">Tambah</button>
-      </form>
-      <p id="usersMsg" class="error"></p>
-      <table><tbody id="usersList"></tbody></table>
-      <div class="actions"><button type="button" class="btn" id="closeUsers">Tutup</button></div>
-    </div>
   </dialog>
 </div>
 

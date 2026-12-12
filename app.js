@@ -1,21 +1,29 @@
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const BUCKET = "arsip";
 const DOMAIN = "@arsip.local"; // nama user "budi" => budi@arsip.local
-const uname = (e) => e.replace(DOMAIN, "");
+const uname = (e) => (e || "").replace(DOMAIN, "");
+const toEmail = (u) => { u = u.trim().toLowerCase(); return u.includes("@") ? u : u + DOMAIN; };
 const KATEGORI = {
   SDM: ["Surat Keputusan", "Kontrak Kerja", "Data Pegawai", "Cuti & Absensi", "Pelatihan", "Penilaian Kinerja", "Lainnya"],
   Pengadaan: ["Kontrak/SPK", "Berita Acara", "Purchase Order", "Invoice", "Penawaran", "Aset & Inventaris", "Lainnya"],
 };
-let bagian = "SDM";
-let docs = [];
+const TITLES = { dashboard: "Dashboard", SDM: "Dokumen SDM", Pengadaan: "Dokumen Pengadaan", users: "Kelola User" };
+let view = "dashboard", bagian = "SDM", docs = [], page = 1, editing = null;
+
 const $ = (id) => document.getElementById(id);
-
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const tgl = (s) => new Date(s).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+function ext(name) {
+  const e = (name.split(".").pop() || "").toLowerCase();
+  if (e === "pdf") return ["pdf", "PDF"];
+  if (["doc", "docx"].includes(e)) return ["doc", "DOC"];
+  if (["xls", "xlsx", "csv"].includes(e)) return ["xls", "XLS"];
+  if (["ppt", "pptx"].includes(e)) return ["ppt", "PPT"];
+  if (["png", "jpg", "jpeg", "gif", "webp"].includes(e)) return ["img", "IMG"];
+  return ["", e.slice(0, 4).toUpperCase() || "FILE"];
+}
 
-// ---------- Auth (login pakai nama user) ----------
-const toEmail = (u) => { u = u.trim().toLowerCase(); return u.includes("@") ? u : u + DOMAIN; };
-const toName = uname;
-
+// ---------- Auth ----------
 async function init() {
   const { data } = await sb.auth.getSession();
   showFor(data.session);
@@ -24,7 +32,12 @@ async function init() {
 function showFor(session) {
   $("loginView").classList.toggle("hidden", !!session);
   $("appView").classList.toggle("hidden", !session);
-  if (session) { $("userEmail").textContent = "👤 " + toName(session.user.email); load(); checkAdmin(); }
+  if (!session) return;
+  const n = uname(session.user.email);
+  $("userEmail").textContent = n;
+  $("avatar").textContent = n.charAt(0);
+  setView("dashboard");
+  checkAdmin();
 }
 $("loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -34,43 +47,75 @@ $("loginForm").addEventListener("submit", async (e) => {
 });
 $("logoutBtn").onclick = () => sb.auth.signOut();
 
-// ---------- Data ----------
-async function load() {
+// ---------- Navigasi ----------
+document.querySelectorAll(".menu").forEach((m) => (m.onclick = () => { setView(m.dataset.view); if (innerWidth <= 860) document.body.classList.remove("collapsed"); }));
+$("menuBtn").onclick = () => document.body.classList.toggle("collapsed");
+document.querySelector(".backdrop").onclick = () => document.body.classList.remove("collapsed");
+if (innerWidth <= 860) document.body.classList.remove("collapsed");
+
+function setView(v) {
+  view = v;
+  document.querySelectorAll(".menu").forEach((m) => m.classList.toggle("active", m.dataset.view === v));
+  const isDoc = v === "SDM" || v === "Pengadaan";
+  $("v-dashboard").classList.toggle("hidden", v !== "dashboard");
+  $("v-docs").classList.toggle("hidden", !isDoc);
+  $("v-users").classList.toggle("hidden", v !== "users");
+  $("crumb").textContent = "Home » " + TITLES[v];
+  if (v === "dashboard") loadDash();
+  if (isDoc) { bagian = v; $("docsTitle").textContent = TITLES[v]; $("search").value = ""; $("filterKategori").value = ""; $("filterTahun").value = ""; page = 1; loadDocs(); }
+  if (v === "users") { $("usersMsg").textContent = ""; loadUsers(); }
+}
+
+// ---------- Dashboard ----------
+async function loadDash() {
+  const cnt = async (b) => { let q = sb.from("dokumen").select("id", { count: "exact", head: true }); if (b) q = q.eq("bagian", b); const { count } = await q; return count ?? 0; };
+  const [t, s, p] = await Promise.all([cnt(), cnt("SDM"), cnt("Pengadaan")]);
+  $("stTotal").textContent = t; $("stSDM").textContent = s; $("stPeng").textContent = p;
+  const { data } = await sb.from("dokumen").select("*").order("created_at", { ascending: false }).limit(8);
+  $("recent").innerHTML = (data || []).length
+    ? data.map((d) => `<tr><td><span class="badge">${esc(d.bagian)}</span></td><td>${esc(d.judul)}</td><td>${esc(d.kategori)}</td><td>${tgl(d.created_at)}</td></tr>`).join("")
+    : '<tr><td colspan="4" class="empty">Belum ada dokumen.</td></tr>';
+}
+
+// ---------- Daftar dokumen ----------
+async function loadDocs() {
   const { data, error } = await sb.from("dokumen").select("*").eq("bagian", bagian).order("created_at", { ascending: false });
   if (error) { alert("Gagal memuat data: " + error.message); return; }
   docs = data;
+  const cats = [...new Set([...KATEGORI[bagian], ...docs.map((d) => d.kategori).filter(Boolean)])];
   const years = [...new Set(docs.map((d) => d.tahun))].sort((a, b) => b - a);
-  $("filterTahun").innerHTML = '<option value="">Semua tahun</option>' + years.map((y) => `<option>${y}</option>`).join("");
+  const keepK = $("filterKategori").value, keepT = $("filterTahun").value;
+  $("filterKategori").innerHTML = '<option value="">Semua Kategori</option>' + cats.map((c) => `<option>${esc(c)}</option>`).join("");
+  $("filterTahun").innerHTML = '<option value="">Semua Tahun</option>' + years.map((y) => `<option>${y}</option>`).join("");
+  $("filterKategori").value = keepK; $("filterTahun").value = keepT;
   render();
 }
 function render() {
-  const q = $("search").value.trim().toLowerCase();
-  const th = $("filterTahun").value;
-  const list = docs.filter((d) =>
-    (!th || String(d.tahun) === th) &&
-    (!q || [d.judul, d.nomor, d.kategori, d.keterangan, d.file_name].join(" ").toLowerCase().includes(q))
-  );
-  $("count").textContent = `${list.length} dokumen di ${bagian}`;
-  $("rows").innerHTML = list.length
-    ? list.map((d) => `<tr>
-        <td><b>${esc(d.judul)}</b></td><td>${esc(d.nomor)}</td><td>${esc(d.kategori)}</td>
-        <td>${esc(d.tahun)}</td><td>${esc(d.keterangan)}</td>
-        <td class="act">
-          <button class="btn" onclick="openDoc('${d.id}')">Buka</button>
-          <button class="btn" onclick="downloadDoc('${d.id}')">Unduh</button>
-          <button class="btn danger" onclick="deleteDoc('${d.id}')">Hapus</button>
-        </td></tr>`).join("")
-    : '<tr><td colspan="6" class="empty">Belum ada dokumen.</td></tr>';
+  const q = $("search").value.trim().toLowerCase(), k = $("filterKategori").value, th = $("filterTahun").value;
+  const list = docs.filter((d) => (!k || d.kategori === k) && (!th || String(d.tahun) === th) &&
+    (!q || [d.judul, d.nomor, d.kategori, d.keterangan, d.file_name].join(" ").toLowerCase().includes(q)));
+  const per = +$("perPage").value, pages = Math.max(1, Math.ceil(list.length / per));
+  if (page > pages) page = pages;
+  const from = (page - 1) * per, slice = list.slice(from, from + per);
+  $("rows").innerHTML = slice.length ? slice.map((d, i) => {
+    const [cls, lbl] = ext(d.file_name);
+    return `<tr>
+      <td>${from + i + 1}</td>
+      <td><b>${esc(d.judul)}</b>${d.nomor ? `<small>No. ${esc(d.nomor)}</small>` : ""}</td>
+      <td><span class="badge">${esc(d.kategori)}</span><small>Tahun ${esc(d.tahun)}</small></td>
+      <td>${esc(d.keterangan)}</td>
+      <td style="white-space:nowrap">${tgl(d.created_at)}</td>
+      <td><div class="file"><button class="chip" title="Buka ${esc(d.file_name)}" onclick="openDoc('${d.id}')"><span class="ext ${cls}">${lbl}</span><span class="n">${esc(d.file_name)}</span></button><button class="dl" title="Unduh" onclick="downloadDoc('${d.id}')">⬇</button></div></td>
+      <td class="act"><button class="btn green small" onclick="editDoc('${d.id}')">✎ Edit</button><button class="btn red small" onclick="deleteDoc('${d.id}')">✕ Hapus</button></td></tr>`;
+  }).join("") : '<tr><td colspan="7" class="empty">Tidak ada dokumen.</td></tr>';
+  $("info").textContent = list.length ? `Menampilkan ${from + 1} sampai ${from + slice.length} dari ${list.length} data` : "Menampilkan 0 data";
+  let b = `<button ${page === 1 ? "disabled" : ""} onclick="goPage(${page - 1})">Sebelumnya</button>`;
+  for (let p = Math.max(1, page - 2); p <= Math.min(pages, page + 2); p++) b += `<button class="${p === page ? "on" : ""}" onclick="goPage(${p})">${p}</button>`;
+  b += `<button ${page === pages ? "disabled" : ""} onclick="goPage(${page + 1})">Berikutnya</button>`;
+  $("pager").innerHTML = b;
 }
-$("search").addEventListener("input", render);
-$("filterTahun").addEventListener("change", render);
-document.querySelectorAll(".tab").forEach((t) => (t.onclick = () => {
-  document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
-  t.classList.add("active");
-  bagian = t.dataset.bagian;
-  $("search").value = "";
-  load();
-}));
+window.goPage = (p) => { page = p; render(); };
+["search", "filterKategori", "filterTahun", "perPage"].forEach((id) => $(id).addEventListener(id === "search" ? "input" : "change", () => { page = 1; render(); }));
 
 // ---------- Buka / Unduh / Hapus ----------
 const find = (id) => docs.find((d) => d.id === id);
@@ -87,39 +132,47 @@ window.deleteDoc = async (id) => {
   await sb.storage.from(BUCKET).remove([d.file_path]);
   const { error } = await sb.from("dokumen").delete().eq("id", id);
   if (error) alert("Gagal hapus: " + error.message);
-  load();
+  loadDocs();
 };
 
-// ---------- Upload ----------
-$("addBtn").onclick = () => {
-  $("modalBagian").textContent = "— " + bagian;
-  $("kategoriList").innerHTML = KATEGORI[bagian].map((k) => `<option value="${k}">`).join("");
+// ---------- Tambah / Edit ----------
+function openModal(d) {
+  editing = d || null;
   $("uploadForm").reset();
-  $("fTahun").value = new Date().getFullYear();
   $("uploadError").textContent = "";
+  $("kategoriList").innerHTML = KATEGORI[bagian].map((k) => `<option value="${k}">`).join("");
+  $("modalTitle").textContent = (d ? "Edit Dokumen" : "Tambah Dokumen") + " — " + bagian;
+  $("fFile").required = !d;
+  $("fileLabel").textContent = d ? `Ganti file (kosongkan jika tidak diganti) — saat ini: ${d.file_name}` : "File (PDF/Word/Excel/gambar, maks 20 MB)";
+  $("fJudul").value = d?.judul ?? ""; $("fNomor").value = d?.nomor ?? "";
+  $("fKategori").value = d?.kategori ?? ""; $("fTahun").value = d?.tahun ?? new Date().getFullYear();
+  $("fKet").value = d?.keterangan ?? "";
   $("modal").showModal();
-};
+}
+$("addBtn").onclick = () => openModal(null);
+window.editDoc = (id) => openModal(find(id));
 $("cancelBtn").onclick = () => $("modal").close();
 $("uploadForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const file = $("fFile").files[0];
-  if (file.size > 20 * 1024 * 1024) { $("uploadError").textContent = "File lebih dari 20 MB."; return; }
-  $("saveBtn").disabled = true;
-  $("uploadError").textContent = "";
-  const safe = file.name.replace(/[^\w.\-]+/g, "_");
-  const path = `${bagian}/${Date.now()}_${safe}`;
-  const up = await sb.storage.from(BUCKET).upload(path, file);
-  if (up.error) { $("uploadError").textContent = "Upload gagal: " + up.error.message; $("saveBtn").disabled = false; return; }
-  const { data: u } = await sb.auth.getUser();
-  const { error } = await sb.from("dokumen").insert({
-    bagian, judul: $("fJudul").value.trim(), nomor: $("fNomor").value.trim(),
-    kategori: $("fKategori").value.trim(), tahun: +$("fTahun").value,
-    keterangan: $("fKet").value.trim(), file_path: path, file_name: file.name, created_by: u.user.id,
-  });
+  if (file && file.size > 20 * 1024 * 1024) { $("uploadError").textContent = "File lebih dari 20 MB."; return; }
+  $("saveBtn").disabled = true; $("uploadError").textContent = "";
+  const fields = { judul: $("fJudul").value.trim(), nomor: $("fNomor").value.trim(), kategori: $("fKategori").value.trim(), tahun: +$("fTahun").value, keterangan: $("fKet").value.trim() };
+  let path = null;
+  if (file) {
+    path = `${bagian}/${Date.now()}_${file.name.replace(/[^\w.\-]+/g, "_")}`;
+    const up = await sb.storage.from(BUCKET).upload(path, file);
+    if (up.error) { $("uploadError").textContent = "Upload gagal: " + up.error.message; $("saveBtn").disabled = false; return; }
+    fields.file_path = path; fields.file_name = file.name;
+  }
+  let error;
+  if (editing) ({ error } = await sb.from("dokumen").update(fields).eq("id", editing.id));
+  else { const { data: u } = await sb.auth.getUser(); ({ error } = await sb.from("dokumen").insert({ ...fields, bagian, created_by: u.user.id })); }
   $("saveBtn").disabled = false;
-  if (error) { await sb.storage.from(BUCKET).remove([path]); $("uploadError").textContent = "Gagal simpan: " + error.message; return; }
+  if (error) { if (path) await sb.storage.from(BUCKET).remove([path]); $("uploadError").textContent = "Gagal simpan: " + error.message; return; }
+  if (editing && path) await sb.storage.from(BUCKET).remove([editing.file_path]);
   $("modal").close();
-  load();
+  loadDocs();
 });
 
 // ---------- Kelola user (admin) ----------
@@ -134,22 +187,22 @@ async function api(method, body) {
   return j;
 }
 async function checkAdmin() {
-  try { await api("GET"); $("usersBtn").classList.remove("hidden"); } catch { $("usersBtn").classList.add("hidden"); }
+  let ok = false;
+  try { await api("GET"); ok = true; } catch {}
+  document.querySelectorAll(".admin-only").forEach((el) => el.classList.toggle("hidden", !ok));
 }
 async function loadUsers() {
-  const { users } = await api("GET");
-  $("usersList").innerHTML = users.map((u) => `<tr><td>${esc(uname(u.email))}</td>
-    <td class="act"><button class="btn" onclick="resetUser('${u.id}')">Ganti password</button>
-    <button class="btn danger" onclick="delUser('${u.id}','${esc(uname(u.email))}')">Hapus</button></td></tr>`).join("");
+  try {
+    const { users } = await api("GET");
+    $("usersList").innerHTML = users.map((u, i) => `<tr><td>${i + 1}</td><td><b>${esc(uname(u.email))}</b></td>
+      <td class="act"><button class="btn green small" onclick="resetUser('${u.id}')">✎ Ganti password</button>
+      <button class="btn red small" onclick="delUser('${u.id}','${esc(uname(u.email))}')">✕ Hapus</button></td></tr>`).join("");
+  } catch (e) { $("usersMsg").textContent = e.message; }
 }
-$("usersBtn").onclick = async () => { $("usersMsg").textContent = ""; $("usersModal").showModal(); try { await loadUsers(); } catch (e) { $("usersMsg").textContent = e.message; } };
-$("closeUsers").onclick = () => $("usersModal").close();
 $("addUserForm").addEventListener("submit", async (e) => {
   e.preventDefault(); $("usersMsg").textContent = "";
-  try {
-    await api("POST", { username: $("nuName").value.trim().toLowerCase(), password: $("nuPass").value });
-    $("addUserForm").reset(); await loadUsers();
-  } catch (err) { $("usersMsg").textContent = err.message; }
+  try { await api("POST", { username: $("nuName").value.trim().toLowerCase(), password: $("nuPass").value }); $("addUserForm").reset(); await loadUsers(); }
+  catch (err) { $("usersMsg").textContent = err.message; }
 });
 window.delUser = async (id, name) => {
   if (!confirm(`Hapus user "${name}"?`)) return;

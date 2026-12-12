@@ -34,3 +34,7 @@ create policy "arsip hapus"  on storage.objects for delete to authenticated usin
 -- 4. Hak akses tabel (wajib di Supabase versi baru)
 grant usage on schema public to authenticated;
 grant select, insert, delete on table public.dokumen to authenticated;
+
+-- 5. Izin edit dokumen (untuk tombol Edit)
+grant update on table public.dokumen to authenticated;
+create policy "login boleh ubah" on public.dokumen for update to authenticated using (true) with check (true);
