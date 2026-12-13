@@ -69,36 +69,11 @@ function setView(v, kat) {
 
 document.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => setView(b.dataset.go)));
 
-// ---------- Dashboard ----------
-async function loadDash() {
+// ---------- Dashboard (hanya penjelasan) ----------
+function loadDash() {
   const h = new Date().getHours();
   $("greet").textContent = `${h < 11 ? "Selamat pagi" : h < 15 ? "Selamat siang" : h < 18 ? "Selamat sore" : "Selamat malam"}, ${$("userEmail").textContent}`;
-  const { data, count } = await sb.from("dokumen").select("id,bagian,judul,kategori,tahun,created_at", { count: "exact" }).order("created_at", { ascending: false }).range(0, 4999);
-  const all = data || [];
-  const sdm = all.filter((d) => d.bagian === "SDM"), peng = all.filter((d) => d.bagian === "Pengadaan");
-  const now = new Date();
-  const month = all.filter((d) => { const t = new Date(d.created_at); return t.getMonth() === now.getMonth() && t.getFullYear() === now.getFullYear(); }).length;
-  $("kTotal").textContent = count ?? all.length; $("kSDM").textContent = sdm.length; $("kPeng").textContent = peng.length; $("kMonth").textContent = month;
-  chips("chipsSDM", "SDM", sdm); chips("chipsPeng", "Pengadaan", peng);
-
-  // grafik per tahun (6 tahun terakhir)
-  const years = [...new Set(all.map((d) => d.tahun).filter(Boolean))].sort((a, b) => a - b).slice(-6);
-  const rows = years.map((y) => ({ y, s: sdm.filter((d) => d.tahun === y).length, p: peng.filter((d) => d.tahun === y).length }));
-  const max = Math.max(1, ...rows.map((r) => r.s + r.p));
-  $("bars").innerHTML = rows.length ? rows.map((r) => `<div class="bar-col" title="${r.y}: SDM ${r.s}, Pengadaan ${r.p}">
-      <em>${r.s + r.p}</em><div class="stack" style="flex:${(r.s + r.p) / max}"><i class="s" style="flex:${r.p}"></i><i class="p" style="flex:${r.s}"></i></div><b>${r.y}</b></div>`).join("")
-    : '<div class="empty">Belum ada data.</div>';
-
-  $("recent").innerHTML = all.length ? all.slice(0, 6).map((d) => `<div class="item" data-v="${esc(d.bagian)}">
-      <span class="badge">${esc(d.bagian)}</span><div class="t"><b>${esc(d.judul)}</b><small>${esc(d.kategori)} · ${tgl(d.created_at)}</small></div></div>`).join("")
-    : '<div class="empty">Belum ada dokumen.</div>';
 }
-function chips(id, b, list) {
-  const n = {}; list.forEach((d) => (n[d.kategori] = (n[d.kategori] || 0) + 1));
-  const cats = [...new Set([...KATEGORI[b], ...Object.keys(n)])].sort((x, y) => (n[y] || 0) - (n[x] || 0));
-  $(id).innerHTML = cats.map((k) => `<button class="chip2 ${n[k] ? "" : "zero"}" data-v="${b}" data-k="${esc(k)}">${esc(k)}<b>${n[k] || 0}</b></button>`).join("");
-}
-document.addEventListener("click", (e) => { const c = e.target.closest("[data-v]:not(.menu)"); if (c) setView(c.dataset.v, c.dataset.k); });
 
 // ---------- Daftar dokumen ----------
 async function loadDocs() {
@@ -111,7 +86,16 @@ async function loadDocs() {
   $("filterKategori").innerHTML = '<option value="">Semua Kategori</option>' + cats.map((c) => `<option>${esc(c)}</option>`).join("");
   $("filterTahun").innerHTML = '<option value="">Semua Tahun</option>' + years.map((y) => `<option>${y}</option>`).join("");
   $("filterKategori").value = keepK; $("filterTahun").value = keepT;
+  stats();
   render();
+}
+function stats() {
+  const now = new Date();
+  const n = {}; docs.forEach((d) => (n[d.kategori] = (n[d.kategori] || 0) + 1));
+  const top = Object.entries(n).sort((x, y) => y[1] - x[1])[0];
+  $("kTotal").textContent = docs.length;
+  $("kMonth").textContent = docs.filter((d) => { const t = new Date(d.created_at); return t.getMonth() === now.getMonth() && t.getFullYear() === now.getFullYear(); }).length;
+  $("kTop").textContent = top ? `${top[0]} (${top[1]})` : "–";
 }
 function render() {
   const q = $("search").value.trim().toLowerCase(), k = $("filterKategori").value, th = $("filterTahun").value;

@@ -76,13 +76,6 @@
           </svg>
         </div>
 
-        <div class="kpis">
-          <div class="kpi"><span class="kic k1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg></span><div><small>Total Dokumen</small><b id="kTotal">–</b></div></div>
-          <div class="kpi"><span class="kic k2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><div><small>Dokumen SDM</small><b id="kSDM">–</b></div></div>
-          <div class="kpi"><span class="kic k3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12"/></svg></span><div><small>Dokumen Pengadaan</small><b id="kPeng">–</b></div></div>
-          <div class="kpi"><span class="kic k4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><div><small>Ditambahkan Bulan Ini</small><b id="kMonth">–</b></div></div>
-        </div>
-
         <div class="cards2">
           <article class="dept d-sdm">
             <div class="dept-head">
@@ -90,8 +83,6 @@
               <div><h3>SDM</h3><small>Sumber Daya Manusia</small></div>
             </div>
             <p>Mengelola seluruh urusan pegawai: perekrutan, kontrak kerja, kehadiran dan cuti, pelatihan, hingga penilaian kinerja.</p>
-            <div class="chips-title">Kategori dokumen</div>
-            <div class="chips" id="chipsSDM"></div>
             <button class="btn primary block" data-go="SDM">Buka Arsip SDM →</button>
           </article>
           <article class="dept d-peng">
@@ -100,27 +91,18 @@
               <div><h3>Pengadaan</h3><small>Barang &amp; Jasa</small></div>
             </div>
             <p>Mengurus pembelian barang dan jasa kantor: permintaan, pemilihan penyedia, kontrak, serah terima, hingga pembayaran dan inventaris aset.</p>
-            <div class="chips-title">Kategori dokumen</div>
-            <div class="chips" id="chipsPeng"></div>
             <button class="btn green block" data-go="Pengadaan">Buka Arsip Pengadaan →</button>
           </article>
-        </div>
-
-        <div class="grid2">
-          <div class="panel">
-            <h2>Dokumen per Tahun</h2>
-            <div class="legend"><span><i class="p"></i> SDM</span><span><i class="s"></i> Pengadaan</span></div>
-            <div class="bars" id="bars"></div>
-          </div>
-          <div class="panel">
-            <h2>Dokumen Terbaru</h2>
-            <div id="recent" class="recent"></div>
-          </div>
         </div>
       </section>
 
       <!-- DAFTAR DOKUMEN -->
       <section id="v-docs" class="view hidden">
+        <div class="kpis">
+          <div class="kpi"><span class="kic k2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg></span><div><small>Total Dokumen</small><b id="kTotal">–</b></div></div>
+          <div class="kpi"><span class="kic k4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><div><small>Ditambahkan Bulan Ini</small><b id="kMonth">–</b></div></div>
+          <div class="kpi"><span class="kic k3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg></span><div><small>Kategori Terbanyak</small><b id="kTop" class="sm">–</b></div></div>
+        </div>
         <div class="panel">
           <h2 id="docsTitle">Dokumen</h2>
           <div class="panel-actions"><button id="addBtn" class="btn green small">＋ Tambah Data</button></div>

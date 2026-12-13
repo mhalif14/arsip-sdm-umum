@@ -147,3 +147,6 @@ i.p{background:var(--blue)}i.s{background:var(--green)}
 .recent .t small{color:var(--muted)}
 .recent .empty,.bars .empty{width:100%;text-align:center;color:var(--muted);padding:30px 0}
 @media(max-width:900px){.grid2{grid-template-columns:1fr}.hero{padding:24px}.hero-art{display:none}.hero h1{font-size:27px}}
+.kpi b.sm{font-size:15px;line-height:1.4}
+#v-docs .kpis{margin-bottom:18px}
+.dept p{flex:1}
