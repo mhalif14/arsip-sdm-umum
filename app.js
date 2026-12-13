@@ -24,21 +24,44 @@ function ext(name) {
 }
 
 // ---------- Auth ----------
+const AUTH_VIEWS = ["SDM", "Pengadaan", "users"]; // halaman yang wajib login
+let sess = null, pending = null;
 async function init() {
   const { data } = await sb.auth.getSession();
   showFor(data.session);
-  sb.auth.onAuthStateChange((ev, session) => { if (ev === "SIGNED_IN" || ev === "SIGNED_OUT") showFor(session); });
+  sb.auth.onAuthStateChange((ev, session) => {
+    if (ev === "SIGNED_IN") {
+      if (sess && session && sess.user.id === session.user.id) { sess = session; return; } // refresh token, abaikan
+      showFor(session);
+    } else if (ev === "SIGNED_OUT") showFor(null);
+  });
 }
 function showFor(session) {
-  $("loginView").classList.toggle("hidden", !!session);
-  $("appView").classList.toggle("hidden", !session);
-  if (!session) return;
-  const n = uname(session.user.email);
-  $("userEmail").textContent = n;
-  $("avatar").textContent = n.charAt(0);
-  setView("dashboard");
-  checkAdmin();
+  sess = session;
+  $("loginView").classList.add("hidden");
+  $("who").classList.toggle("hidden", !session);
+  $("logoutBtn").classList.toggle("hidden", !session);
+  $("loginBtn").classList.toggle("hidden", !!session);
+  if (session) {
+    const n = uname(session.user.email);
+    $("userEmail").textContent = n;
+    $("avatar").textContent = n.charAt(0);
+    checkAdmin();
+    const p = pending; pending = null;
+    if (p) setView(p[0], p[1]); else setView(AUTH_VIEWS.includes(view) ? view : "dashboard");
+  } else {
+    document.querySelectorAll(".admin-only").forEach((el) => el.classList.add("hidden"));
+    setView("dashboard");
+  }
 }
+function showLogin(note) {
+  $("loginError").textContent = "";
+  $("loginNote").textContent = note || "Aplikasi Arsip Dokumen — silakan masuk";
+  $("loginView").classList.remove("hidden");
+  $("email").focus();
+}
+$("loginBtn").onclick = () => showLogin();
+$("backBtn").onclick = () => { pending = null; $("loginView").classList.add("hidden"); };
 $("loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   $("loginError").textContent = "";
@@ -55,6 +78,11 @@ if (innerWidth <= 860) document.body.classList.remove("collapsed");
 
 let presetKat = "";
 function setView(v, kat) {
+  if (AUTH_VIEWS.includes(v) && !sess) {
+    pending = [v, kat];
+    showLogin(v === "users" ? "Silakan masuk sebagai admin" : `Silakan masuk untuk membuka arsip ${v}`);
+    return;
+  }
   view = v;
   document.querySelectorAll(".menu").forEach((m) => m.classList.toggle("active", m.dataset.view === v));
   const isDoc = v === "SDM" || v === "Pengadaan";
@@ -72,7 +100,7 @@ document.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => setView
 // ---------- Dashboard (hanya penjelasan) ----------
 function loadDash() {
   const h = new Date().getHours();
-  $("greet").textContent = `${h < 11 ? "Selamat pagi" : h < 15 ? "Selamat siang" : h < 18 ? "Selamat sore" : "Selamat malam"}, ${$("userEmail").textContent}`;
+  $("greet").textContent = `${h < 11 ? "Selamat pagi" : h < 15 ? "Selamat siang" : h < 18 ? "Selamat sore" : "Selamat malam"}${sess ? ", " + uname(sess.user.email) : ""}`;
 }
 
 // ---------- Daftar dokumen ----------

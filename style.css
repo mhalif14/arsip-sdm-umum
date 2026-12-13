@@ -150,3 +150,6 @@ i.p{background:var(--blue)}i.s{background:var(--green)}
 .kpi b.sm{font-size:15px;line-height:1.4}
 #v-docs .kpis{margin-bottom:18px}
 .dept p{flex:1}
+.login{position:fixed;inset:0;z-index:60}
+.brand+.menu{margin-top:14px}
+.side-title{margin-top:14px}

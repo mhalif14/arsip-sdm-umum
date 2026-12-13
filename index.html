@@ -14,24 +14,23 @@
 <section id="loginView" class="login hidden">
   <form id="loginForm" class="login-card">
     <div class="logo">SDM <b>&amp;</b> UMUM</div>
-    <p class="muted">Aplikasi Arsip Dokumen — silakan masuk</p>
+    <p class="muted" id="loginNote">Aplikasi Arsip Dokumen — silakan masuk</p>
     <label>Nama user <input type="text" id="email" required autocomplete="username" autocapitalize="none" spellcheck="false"></label>
     <label>Password <input type="password" id="password" required autocomplete="current-password"></label>
     <button class="btn primary block" type="submit">Masuk</button>
     <p id="loginError" class="error"></p>
+    <button type="button" id="backBtn" class="btn light block">← Kembali ke Dashboard</button>
   </form>
 </section>
 
 <!-- APLIKASI -->
-<div id="appView" class="hidden">
+<div id="appView">
   <aside class="sidebar">
     <div class="brand">SDM <b>&amp;</b> UMUM</div>
-    <div class="side-title">DASHBOARD<small>Ringkasan arsip</small></div>
-    <a class="menu" data-view="dashboard"><i>▦</i> Dashboard</a>
-    <div class="side-title">ARSIP DOKUMEN<small>Menu untuk mengelola arsip</small></div>
-    <a class="menu" data-view="SDM"><i>▤</i> SDM</a>
+        <a class="menu" data-view="dashboard"><i>▦</i> Dashboard</a>
+        <a class="menu" data-view="SDM"><i>▤</i> SDM</a>
     <a class="menu" data-view="Pengadaan"><i>▤</i> Pengadaan</a>
-    <div class="side-title admin-only hidden">PENGATURAN<small>Khusus admin</small></div>
+    <div class="side-title admin-only hidden">PENGATURAN</div>
     <a class="menu admin-only hidden" data-view="users"><i>☺</i> User</a>
   </aside>
   <div class="backdrop"></div>
@@ -40,8 +39,9 @@
     <header class="topbar">
       <button id="menuBtn" class="icon-btn" aria-label="Menu">☰</button>
       <div class="spacer"></div>
-      <span class="who"><span class="avatar" id="avatar">U</span><span id="userEmail"></span></span>
-      <button id="logoutBtn" class="btn light small">Keluar</button>
+      <span class="who hidden" id="who"><span class="avatar" id="avatar">U</span><span id="userEmail"></span></span>
+      <button id="loginBtn" class="btn light small hidden">Masuk</button>
+      <button id="logoutBtn" class="btn light small hidden">Keluar</button>
     </header>
 
     <div class="crumb" id="crumb"></div>
