@@ -49,42 +49,73 @@
     <main>
       <!-- DASHBOARD -->
       <section id="v-dashboard" class="view">
-        <div class="welcome">
-          <h2>Selamat datang di Arsip SDM &amp; UMUM</h2>
-          <p>Tempat menyimpan dan mencari dokumen kantor dengan cepat dan rapi. Pilih bagian di bawah untuk membuka arsipnya.</p>
+        <div class="hero">
+          <div class="hero-text">
+            <span class="eyebrow" id="greet">Selamat datang</span>
+            <h1>Arsip Digital<br><span>SDM &amp; UMUM</span></h1>
+            <p>Simpan, cari, dan kelola dokumen kepegawaian serta pengadaan di satu tempat — rapi, aman, dan mudah ditemukan kapan saja.</p>
+            <div class="hero-btns">
+              <button class="btn white" data-go="SDM">Arsip SDM →</button>
+              <button class="btn outline" data-go="Pengadaan">Arsip Pengadaan →</button>
+            </div>
+          </div>
+          <svg class="hero-art" viewBox="0 0 320 230" fill="none" aria-hidden="true">
+            <rect x="40" y="30" width="150" height="180" rx="14" fill="#fff" opacity=".18" transform="rotate(-8 115 120)"/>
+            <rect x="80" y="20" width="160" height="190" rx="14" fill="#fff"/>
+            <rect x="98" y="42" width="70" height="10" rx="5" fill="#2a7de1"/>
+            <rect x="98" y="66" width="124" height="7" rx="3.5" fill="#d9e2f1"/>
+            <rect x="98" y="82" width="110" height="7" rx="3.5" fill="#d9e2f1"/>
+            <rect x="98" y="98" width="118" height="7" rx="3.5" fill="#d9e2f1"/>
+            <rect x="98" y="132" width="52" height="42" rx="8" fill="#e6f0fd"/>
+            <circle cx="124" cy="146" r="7" fill="#2a7de1"/><path d="M110 168c0-8 6-12 14-12s14 4 14 12z" fill="#2a7de1"/>
+            <rect x="162" y="132" width="52" height="42" rx="8" fill="#e3f6e7"/>
+            <path d="M188 139l15 7.5v15L188 169l-15-7.5v-15z" fill="#16a34a"/><path d="M173 146.5l15 7.5 15-7.5M188 154v15" stroke="#fff" stroke-width="2"/>
+            <circle cx="262" cy="52" r="26" fill="#fff" opacity=".14"/>
+            <circle cx="36" cy="198" r="16" fill="#fff" opacity=".14"/>
+            <circle cx="238" cy="190" r="22" fill="#16a34a"/><path d="M228 190l7 7 13-14" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
         </div>
+
+        <div class="kpis">
+          <div class="kpi"><span class="kic k1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg></span><div><small>Total Dokumen</small><b id="kTotal">–</b></div></div>
+          <div class="kpi"><span class="kic k2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><div><small>Dokumen SDM</small><b id="kSDM">–</b></div></div>
+          <div class="kpi"><span class="kic k3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12"/></svg></span><div><small>Dokumen Pengadaan</small><b id="kPeng">–</b></div></div>
+          <div class="kpi"><span class="kic k4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><div><small>Ditambahkan Bulan Ini</small><b id="kMonth">–</b></div></div>
+        </div>
+
         <div class="cards2">
-          <article class="info c-sdm">
-            <div class="ic">SDM</div>
-            <h3>SDM <small>Sumber Daya Manusia</small></h3>
-            <p>SDM adalah bagian yang mengelola pegawai, mulai dari perekrutan, kontrak kerja, kehadiran dan cuti, pelatihan, hingga penilaian kinerja.</p>
-            <ul>
-              <li>Surat Keputusan &amp; kontrak kerja</li>
-              <li>Data pegawai</li>
-              <li>Cuti, absensi &amp; pelatihan</li>
-              <li>Penilaian kinerja</li>
-            </ul>
-            <div class="info-foot"><span><b id="stSDM">–</b> dokumen</span><button class="btn primary" data-go="SDM">Buka Arsip SDM →</button></div>
+          <article class="dept d-sdm">
+            <div class="dept-head">
+              <span class="dept-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+              <div><h3>SDM</h3><small>Sumber Daya Manusia</small></div>
+            </div>
+            <p>Mengelola seluruh urusan pegawai: perekrutan, kontrak kerja, kehadiran dan cuti, pelatihan, hingga penilaian kinerja.</p>
+            <div class="chips-title">Kategori dokumen</div>
+            <div class="chips" id="chipsSDM"></div>
+            <button class="btn primary block" data-go="SDM">Buka Arsip SDM →</button>
           </article>
-          <article class="info c-peng">
-            <div class="ic">PGD</div>
-            <h3>Pengadaan <small>Barang &amp; Jasa</small></h3>
-            <p>Pengadaan adalah bagian yang mengurus pembelian barang dan jasa untuk kebutuhan kantor, mulai dari permintaan, pemilihan penyedia, kontrak, hingga serah terima dan pembayaran.</p>
-            <ul>
-              <li>Kontrak / SPK &amp; purchase order</li>
-              <li>Berita acara serah terima</li>
-              <li>Penawaran &amp; invoice</li>
-              <li>Aset &amp; inventaris</li>
-            </ul>
-            <div class="info-foot"><span><b id="stPeng">–</b> dokumen</span><button class="btn green" data-go="Pengadaan">Buka Arsip Pengadaan →</button></div>
+          <article class="dept d-peng">
+            <div class="dept-head">
+              <span class="dept-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12"/></svg></span>
+              <div><h3>Pengadaan</h3><small>Barang &amp; Jasa</small></div>
+            </div>
+            <p>Mengurus pembelian barang dan jasa kantor: permintaan, pemilihan penyedia, kontrak, serah terima, hingga pembayaran dan inventaris aset.</p>
+            <div class="chips-title">Kategori dokumen</div>
+            <div class="chips" id="chipsPeng"></div>
+            <button class="btn green block" data-go="Pengadaan">Buka Arsip Pengadaan →</button>
           </article>
         </div>
-        <div class="panel">
-          <h2>Dokumen Terbaru</h2>
-          <div class="table-wrap"><table>
-            <thead><tr><th>Bagian</th><th>Judul</th><th>Kategori</th><th>Tgl. Upload</th></tr></thead>
-            <tbody id="recent"></tbody>
-          </table></div>
+
+        <div class="grid2">
+          <div class="panel">
+            <h2>Dokumen per Tahun</h2>
+            <div class="legend"><span><i class="p"></i> SDM</span><span><i class="s"></i> Pengadaan</span></div>
+            <div class="bars" id="bars"></div>
+          </div>
+          <div class="panel">
+            <h2>Dokumen Terbaru</h2>
+            <div id="recent" class="recent"></div>
+          </div>
         </div>
       </section>
 
