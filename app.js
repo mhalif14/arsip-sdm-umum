@@ -66,11 +66,13 @@ function setView(v) {
   if (v === "users") { $("usersMsg").textContent = ""; loadUsers(); }
 }
 
+document.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => setView(b.dataset.go)));
+
 // ---------- Dashboard ----------
 async function loadDash() {
   const cnt = async (b) => { let q = sb.from("dokumen").select("id", { count: "exact", head: true }); if (b) q = q.eq("bagian", b); const { count } = await q; return count ?? 0; };
   const [t, s, p] = await Promise.all([cnt(), cnt("SDM"), cnt("Pengadaan")]);
-  $("stTotal").textContent = t; $("stSDM").textContent = s; $("stPeng").textContent = p;
+  $("stSDM").textContent = s; $("stPeng").textContent = p;
   const { data } = await sb.from("dokumen").select("*").order("created_at", { ascending: false }).limit(8);
   $("recent").innerHTML = (data || []).length
     ? data.map((d) => `<tr><td><span class="badge">${esc(d.bagian)}</span></td><td>${esc(d.judul)}</td><td>${esc(d.kategori)}</td><td>${tgl(d.created_at)}</td></tr>`).join("")
